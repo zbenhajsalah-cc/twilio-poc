@@ -56,9 +56,19 @@ npm run lint        # Run ESLint
 ## Twilio Integration Points
 
 - **twilioService.ts**: Core Twilio client with API-based call management
-- **callWebhooks.ts**: Handles recording, transcript, and status webhooks (notifications only)
+- **callWebhooks.ts**: Handles recording and status webhooks (notifications only)
 - **TwiML Response**: Dynamic XML generation for call instructions
 - **API Filtering**: Support for call filtering by date, status, phone numbers
+
+## ElevenLabs Integration
+
+- **elevenlabsService.ts**: Handles speech-to-text transcription using ElevenLabs official SDK
+- **Implementation**: Uses `@elevenlabs/elevenlabs-js` SDK with `client.speechToText.convert()` method
+- **Transcription Flow**: Recording fetched from Twilio → Downloaded → Sent to ElevenLabs Scribe → Text returned
+- **Model**: Uses `scribe_v1` model for high-accuracy transcription
+- **Capabilities**: Supports 99 languages, up to 32 speakers, and audio event detection
+- **Authentication**: Uses Twilio basic auth to download protected recordings
+- **Required ENV**: `ELEVENLABS_API_KEY` must be set in `.env` file
 
 ## API Endpoints
 
@@ -87,6 +97,9 @@ npm run lint        # Run ESLint
 ## Important Notes
 
 - Always update `WEBHOOK_BASE_URL` in `.env` when ngrok URL changes
-- Transcripts are limited to 2-minute recordings by Twilio
+- Set `ELEVENLABS_API_KEY` in `.env` for transcription functionality
+- Recordings are limited to 30 seconds by current TwiML configuration
 - Call data persists across server restarts (stored in Twilio)
 - Real call history includes all account calls, not just POC-created ones
+- Transcription now uses ElevenLabs Scribe instead of Twilio's built-in transcription
+- ElevenLabs supports files up to 1GB and 4.5 hours duration
