@@ -51,29 +51,29 @@ export default function CallList({ calls }: CallListProps) {
   }
 
   return (
-    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+    <div className="overflow-x-auto shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
       <table className="min-w-full divide-y divide-gray-300">
         <thead className="bg-gray-50">
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[120px]">
               Status
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[120px]">
               Direction
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[150px]">
               From
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[150px]">
               To
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[80px]">
               Duration
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[180px]">
               Date
             </th>
-            <th className="relative px-6 py-3">
+            <th className="relative px-6 py-3 min-w-[80px]">
               <span className="sr-only">View</span>
             </th>
           </tr>
@@ -81,27 +81,27 @@ export default function CallList({ calls }: CallListProps) {
         <tbody className="bg-white divide-y divide-gray-200">
           {calls.map((call) => (
             <tr key={call.sid}>
-              <td className="px-6 py-4 whitespace-nowrap">
+              <td className="px-6 py-4">
                 <div className="flex items-center">
                   {getStatusIcon(call.status)}
                   <span className="ml-2 text-sm text-gray-900 capitalize">{call.status}</span>
                 </div>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap">
+              <td className="px-6 py-4">
                 <div className="flex items-center">
                   {getDirectionIcon(call.direction)}
                   <span className="ml-2 text-sm text-gray-900 capitalize">{call.direction}</span>
                 </div>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{call.from}</td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{call.to}</td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td className="px-6 py-4 text-sm text-gray-900">{call.from}</td>
+              <td className="px-6 py-4 text-sm text-gray-900">{call.to}</td>
+              <td className="px-6 py-4 text-sm text-gray-900">
                 {formatDuration(call.duration)}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <td className="px-6 py-4 text-sm text-gray-500">
                 {formatDate(call.dateCreated)}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <td className="px-6 py-4 text-right text-sm font-medium">
                 <Link
                   to={`/call/${call.sid}`}
                   className="text-indigo-600 hover:text-indigo-900"
