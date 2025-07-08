@@ -35,6 +35,8 @@ router.post('/call-status', (req: Request<{}, {}, WebhookCallStatus>, res: Respo
     To: req.body.To
   });
   
+  // Note: With API-based approach, call status is automatically updated in Twilio
+  // This webhook is now primarily for real-time notifications and logging
   twilioService.updateCallRecord(CallSid, {
     status: CallStatus,
     duration: CallDuration ? parseInt(CallDuration) : undefined
@@ -56,12 +58,9 @@ router.post('/recording-status', (req: Request<{}, {}, WebhookRecordingStatus>, 
   });
   
   if (RecordingStatus === 'completed') {
-    logger.info('Recording completed, updating call record', { CallSid, RecordingSid });
-    twilioService.updateCallRecord(CallSid, {
-      recordingSid: RecordingSid,
-      recordingUrl: RecordingUrl,
-      duration: parseInt(RecordingDuration)
-    });
+    logger.info('Recording completed - available via Twilio API', { CallSid, RecordingSid });
+    // Note: Recording data is now fetched directly from Twilio API when needed
+    // This webhook provides real-time notification that recording is ready
   }
 
   res.sendStatus(200);
@@ -79,16 +78,13 @@ router.post('/transcript-status', (req: Request, res: Response) => {
   });
   
   if (TranscriptionStatus === 'completed' && TranscriptionText) {
-    logger.info('Transcript completed, updating call record', {
+    logger.info('Transcript completed - available via Twilio API', {
       CallSid,
       TranscriptionSid,
       textLength: TranscriptionText.length
     });
-    twilioService.updateCallRecord(CallSid, {
-      transcriptSid: TranscriptionSid,
-      transcriptText: TranscriptionText,
-      transcriptStatus: TranscriptionStatus
-    });
+    // Note: Transcript data is now fetched directly from Twilio API when needed
+    // This webhook provides real-time notification that transcription is ready
   } else if (TranscriptionStatus === 'failed') {
     logger.error('Transcript failed', undefined, { CallSid, TranscriptionSid });
   }

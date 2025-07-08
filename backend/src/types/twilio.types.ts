@@ -55,10 +55,26 @@ export interface CallRecord {
   from: string;
   to: string;
   dateCreated: Date;
+  dateUpdated?: Date;
+  startTime?: Date;
+  endTime?: Date;
   duration?: number;
+  price?: string;
+  priceUnit?: string;
   recordingSid?: string;
   recordingUrl?: string;
   transcriptSid?: string;
   transcriptText?: string;
   transcriptStatus?: string;
+}
+
+export interface CallListOptions {
+  to?: string;
+  from?: string;
+  status?: string;
+  startTimeAfter?: Date;
+  startTimeBefore?: Date;
+  parentCallSid?: string;
+  limit?: number;
+  pageSize?: number;
 }

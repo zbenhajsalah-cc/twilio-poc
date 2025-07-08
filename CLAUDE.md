@@ -47,16 +47,35 @@ npm run lint        # Run ESLint
 ## Key Architecture Decisions
 
 1. **TypeScript**: Both projects use strict TypeScript configuration for type safety
-2. **In-Memory Storage**: POC uses Map for data storage (no database)
-3. **Webhook Handling**: Express endpoints handle Twilio callbacks for status updates
+2. **Twilio API Integration**: Uses Twilio REST API as single source of truth for call data
+3. **Webhook Handling**: Express endpoints handle Twilio callbacks for real-time notifications
 4. **API Proxy**: Vite proxies `/api` requests to backend during development
 5. **React Router v7**: Latest routing with type-safe params
+6. **Structured Logging**: Comprehensive logging with context and timing
 
 ## Twilio Integration Points
 
-- **twilioService.ts**: Core Twilio client and call management
-- **callWebhooks.ts**: Handles recording, transcript, and status webhooks
+- **twilioService.ts**: Core Twilio client with API-based call management
+- **callWebhooks.ts**: Handles recording, transcript, and status webhooks (notifications only)
 - **TwiML Response**: Dynamic XML generation for call instructions
+- **API Filtering**: Support for call filtering by date, status, phone numbers
+
+## API Endpoints
+
+### Call Management
+- `POST /api/calls/make` - Create new call
+- `GET /api/calls` - List calls with optional filtering
+- `GET /api/calls/:callSid` - Get specific call details
+- `GET /api/calls/:callSid/recording` - Get call recording URL
+- `GET /api/calls/:callSid/transcript` - Get call transcript
+
+### Query Parameters for /api/calls
+- `to` - Filter by destination phone number
+- `from` - Filter by source phone number
+- `status` - Filter by call status
+- `startTimeAfter` - Filter calls after date (ISO string)
+- `startTimeBefore` - Filter calls before date (ISO string)
+- `limit` - Maximum number of results (default: 50)
 
 ## Development Workflow
 
@@ -68,5 +87,6 @@ npm run lint        # Run ESLint
 ## Important Notes
 
 - Always update `WEBHOOK_BASE_URL` in `.env` when ngrok URL changes
-- Transcripts are limited to 2-minute recordings
-- Call data is lost on server restart (in-memory storage)
+- Transcripts are limited to 2-minute recordings by Twilio
+- Call data persists across server restarts (stored in Twilio)
+- Real call history includes all account calls, not just POC-created ones

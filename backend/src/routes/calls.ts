@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { twilioService } from '../services/twilioService';
-import { CallRequest } from '../types/twilio.types';
+import { CallRequest, CallListOptions } from '../types/twilio.types';
 import { logger } from '../utils/logger';
 
 const router = Router();
@@ -25,12 +25,29 @@ router.post('/make', async (req: Request<{}, {}, CallRequest>, res: Response) =>
   }
 });
 
-// Get all calls
-router.get('/', async (_req: Request, res: Response) => {
+// Get all calls with optional filtering
+router.get('/', async (req: Request, res: Response) => {
   try {
-    logger.debug('Fetching all calls');
-    const calls = await twilioService.getCalls();
-    logger.info('Calls fetched successfully', { count: calls.length });
+    // Parse query parameters for filtering
+    const options: CallListOptions = {};
+    
+    if (req.query.to) options.to = req.query.to as string;
+    if (req.query.from) options.from = req.query.from as string;
+    if (req.query.status) options.status = req.query.status as string;
+    if (req.query.limit) options.limit = parseInt(req.query.limit as string);
+    if (req.query.pageSize) options.pageSize = parseInt(req.query.pageSize as string);
+    
+    // Parse date filters
+    if (req.query.startTimeAfter) {
+      options.startTimeAfter = new Date(req.query.startTimeAfter as string);
+    }
+    if (req.query.startTimeBefore) {
+      options.startTimeBefore = new Date(req.query.startTimeBefore as string);
+    }
+    
+    logger.debug('Fetching calls with filters', { options });
+    const calls = await twilioService.getCalls(options);
+    logger.info('Calls fetched successfully', { count: calls.length, filters: options });
     res.json(calls);
   } catch (error) {
     logger.error('Failed to fetch calls', error as Error);
