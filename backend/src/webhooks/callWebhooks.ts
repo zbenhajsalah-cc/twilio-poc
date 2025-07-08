@@ -22,13 +22,13 @@ router.post("/twiml", (req: Request, res: Response) => {
 <Response>
     <Say voice="alice">Hello! This is a test call from your Twilio POC application.</Say>
     <Pause length="1"/>
-    <Say voice="alice">This call is being recorded and will be transcribed. Please leave a message after the beep.</Say>
-    <Record maxLength="30" transcribe="true" transcribeCallback="${webhookBaseUrl}/webhooks/transcript-status" recordingStatusCallback="${webhookBaseUrl}/webhooks/recording-status" />
+    <Say voice="alice">This call is being recorded. Please leave a message after the beep.</Say>
+    <Record maxLength="30" recordingStatusCallback="${webhookBaseUrl}/webhooks/recording-status" />
     <Say voice="alice">Thank you for your message. Goodbye!</Say>
 </Response>`;
 
   logger.info(
-    "Sending TwiML response with recording and transcription callbacks",
+    "Sending TwiML response with recording callback",
   );
   res.type("text/xml");
   res.send(twiml);
@@ -92,31 +92,5 @@ router.post(
   },
 );
 
-// Transcript status webhook
-router.post("/transcript-status", (req: Request, res: Response) => {
-  const { CallSid, TranscriptionText, TranscriptionStatus, TranscriptionSid } =
-    req.body;
-
-  logger.logWebhook("Transcript Status", {
-    CallSid,
-    TranscriptionSid,
-    TranscriptionStatus,
-    TranscriptionTextLength: TranscriptionText ? TranscriptionText.length : 0,
-  });
-
-  if (TranscriptionStatus === "completed" && TranscriptionText) {
-    logger.info("Transcript completed - available via Twilio API", {
-      CallSid,
-      TranscriptionSid,
-      textLength: TranscriptionText.length,
-    });
-    // Note: Transcript data is now fetched directly from Twilio API when needed
-    // This webhook provides real-time notification that transcription is ready
-  } else if (TranscriptionStatus === "failed") {
-    logger.error("Transcript failed", undefined, { CallSid, TranscriptionSid });
-  }
-
-  res.sendStatus(200);
-});
 
 export { router as webhookRoutes };

@@ -6,6 +6,7 @@ import {
   CallListOptions,
 } from "../types/twilio.types";
 import { logger } from "../utils/logger";
+import { elevenlabsService } from "./elevenlabsService";
 
 dotenv.config();
 
@@ -157,7 +158,7 @@ export const twilioService = {
 
   async getTranscript(callSid: string): Promise<string | null> {
     try {
-      logger.info("Fetching transcripts for call from Twilio API", { callSid });
+      logger.info("Fetching transcript for call using ElevenLabs", { callSid });
 
       // First get recordings for this call
       const recordings = await client.recordings.list({ callSid });
@@ -167,35 +168,44 @@ export const twilioService = {
         return null;
       }
 
-      // Get transcriptions for the first recording
+      // Get the first recording
       const recording = recordings[0];
-      const transcription = await client.transcriptions.get(callSid).fetch();
-
-      // // Filter transcriptions for this specific recording
-      // const transcriptions = allTranscriptions.filter(
-      //   (t) => t.recordingSid === recording.sid,
-      // );
-
-      // if (transcriptions.length === 0) {
-      //   logger.debug("No transcriptions found for recording", {
-      //     callSid,
-      //     recordingSid: recording.sid,
-      //   });
-      //   return null;
-      // }
-
-      // const transcription = transcriptions[0];
-      logger.info("Transcription found", {
+      logger.info("Recording found for transcription", {
         callSid,
         recordingSid: recording.sid,
-        transcriptionSid: transcription.sid,
-        status: transcription.status,
-        textLength: transcription.transcriptionText?.length || 0,
+        status: recording.status,
+        duration: recording.duration,
       });
 
-      return transcription.transcriptionText || null;
+      // Construct the full recording URL (MP3 format)
+      const recordingUrl = `https://api.twilio.com${recording.uri.replace('.json', '.mp3')}`;
+      
+      logger.debug("Constructed recording URL for ElevenLabs transcription", {
+        callSid,
+        recordingSid: recording.sid,
+        recordingUrl,
+      });
+
+      // Create basic auth token for Twilio API
+      const basicAuthToken = Buffer.from(`${accountSid}:${authToken}`).toString('base64');
+      
+      // Use ElevenLabs to transcribe the recording
+      const transcript = await elevenlabsService.transcribeAudioFromUrl(recordingUrl, basicAuthToken);
+
+      if (!transcript) {
+        logger.warn("ElevenLabs transcription returned null", { callSid });
+        return null;
+      }
+
+      logger.info("Transcription completed via ElevenLabs", {
+        callSid,
+        recordingSid: recording.sid,
+        transcriptLength: transcript.length,
+      });
+
+      return transcript;
     } catch (error: any) {
-      logger.error("Error fetching transcriptions from Twilio API", error, {
+      logger.error("Error transcribing call with ElevenLabs", error, {
         callSid,
       });
       return null;
