@@ -56,7 +56,13 @@ export const twilioService = {
       to: request.to,
       from: request.from || twilioPhoneNumber,
       webhookBaseUrl,
+      twimlUrl: `${webhookBaseUrl}/webhooks/twiml`,
     });
+
+    // Log warning if using localhost (won't work with Twilio)
+    if (webhookBaseUrl.includes('localhost')) {
+      logger.warn("Using localhost webhook URL - Twilio won't be able to reach this. Please use ngrok and set WEBHOOK_BASE_URL");
+    }
 
     const call = await client.calls.create({
       to: request.to,
@@ -64,8 +70,7 @@ export const twilioService = {
       url: `${webhookBaseUrl}/webhooks/twiml`,
       statusCallback: `${webhookBaseUrl}/webhooks/call-status`,
       statusCallbackEvent: ["initiated", "ringing", "answered", "completed"],
-      record: true,
-      recordingStatusCallback: `${webhookBaseUrl}/webhooks/recording-status`,
+      // Note: Recording and transcription handled via TwiML <Record> verb instead of call-level recording
     });
 
     const callRecord = twilioCallToRecord(call);
