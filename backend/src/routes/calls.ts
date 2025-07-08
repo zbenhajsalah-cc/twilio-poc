@@ -134,16 +134,23 @@ router.get(
     try {
       const { callSid } = req.params;
       logger.debug("Fetching transcript", { callSid });
-      const transcript = await twilioService.getTranscript(callSid);
+      const transcriptResult = await twilioService.getTranscript(callSid);
 
-      if (!transcript) {
+      if (!transcriptResult) {
         logger.warn("Transcript not found", { callSid });
         res.status(404).json({ error: "Transcript not found" });
         return;
       }
 
-      logger.info("Transcript fetched", { callSid, length: transcript.length });
-      res.json({ transcript });
+      logger.info("Transcript fetched", { 
+        callSid, 
+        textLength: transcriptResult.text?.length || 0,
+        hasAdditionalFormats: !!transcriptResult.additionalFormats 
+      });
+      res.json({ 
+        transcript: transcriptResult.text,
+        additionalFormats: transcriptResult.additionalFormats 
+      });
     } catch (error) {
       logger.error("Failed to fetch transcript", error as Error, {
         callSid: req.params.callSid,

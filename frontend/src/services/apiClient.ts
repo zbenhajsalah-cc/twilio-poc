@@ -29,8 +29,8 @@ export const apiClient = {
     return response.data.recordingUrl;
   },
 
-  async getTranscript(callSid: string): Promise<string> {
+  async getTranscript(callSid: string): Promise<TranscriptResponse> {
     const response = await api.get<TranscriptResponse>(`/calls/${callSid}/transcript`);
-    return response.data.transcript;
+    return response.data;
   },
 };

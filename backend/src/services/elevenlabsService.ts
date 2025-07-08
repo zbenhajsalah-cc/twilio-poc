@@ -33,7 +33,7 @@ export const elevenlabsService = {
   async transcribeAudioFromUrl(
     audioUrl: string,
     authToken?: string,
-  ): Promise<string | null> {
+  ): Promise<{ text: string | null; additionalFormats?: any } | null> {
     let tempFilePath: string | null = null;
 
     try {
@@ -85,9 +85,13 @@ export const elevenlabsService = {
         language: result.languageCode,
         confidence: result.languageProbability,
         transcriptionLength: result.text?.length || 0,
+        hasAdditionalFormats: !!json,
       });
 
-      return result.text || null;
+      return {
+        text: result.text || null,
+        additionalFormats: json,
+      };
     } catch (error: any) {
       logger.error("Error transcribing audio with ElevenLabs SDK", error, {
         audioUrl,
@@ -118,7 +122,7 @@ export const elevenlabsService = {
   async transcribeAudioFromBuffer(
     audioBuffer: Buffer,
     fileName: string = "audio.mp3",
-  ): Promise<string | null> {
+  ): Promise<{ text: string | null; additionalFormats?: any } | null> {
     try {
       logger.info(
         "Starting audio transcription from buffer with ElevenLabs SDK",
@@ -142,13 +146,19 @@ export const elevenlabsService = {
         additionalFormats: [{ format: "segmented_json" }],
       });
 
+      const json = result.additionalFormats;
+
       logger.info("Transcription completed from buffer via ElevenLabs SDK", {
         language: result.languageCode,
         confidence: result.languageProbability,
         transcriptionLength: result.text?.length || 0,
+        hasAdditionalFormats: !!json,
       });
 
-      return result.text || null;
+      return {
+        text: result.text || null,
+        additionalFormats: json,
+      };
     } catch (error: any) {
       logger.error(
         "Error transcribing audio from buffer with ElevenLabs SDK",

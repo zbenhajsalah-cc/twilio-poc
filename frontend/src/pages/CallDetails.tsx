@@ -4,13 +4,13 @@ import { ArrowLeft, Phone, Clock, Calendar } from 'lucide-react';
 import RecordingPlayer from '../components/RecordingPlayer';
 import TranscriptViewer from '../components/TranscriptViewer';
 import { apiClient } from '../services/apiClient';
-import { Call } from '../types/api.types';
+import { Call, TranscriptResponse } from '../types/api.types';
 
 export default function CallDetails() {
   const { id } = useParams<{ id: string }>();
   const [call, setCall] = useState<Call | null>(null);
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
-  const [transcript, setTranscript] = useState<string | null>(null);
+  const [transcriptData, setTranscriptData] = useState<TranscriptResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -34,8 +34,8 @@ export default function CallDetails() {
 
       // Always try to fetch transcript (the API will handle if none exists)
       try {
-        const transcriptData = await apiClient.getTranscript(callSid);
-        setTranscript(transcriptData);
+        const transcriptResponse = await apiClient.getTranscript(callSid);
+        setTranscriptData(transcriptResponse);
       } catch (error) {
         console.error('Failed to fetch transcript:', error);
       }
@@ -152,8 +152,9 @@ export default function CallDetails() {
       )}
 
       <TranscriptViewer 
-        transcript={transcript || ''} 
-        status={transcript ? 'completed' : 'in-progress'} 
+        transcript={transcriptData?.transcript || ''} 
+        transcriptData={transcriptData || undefined}
+        status={transcriptData ? 'completed' : 'in-progress'} 
       />
     </div>
   );

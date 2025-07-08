@@ -156,7 +156,7 @@ export const twilioService = {
     }
   },
 
-  async getTranscript(callSid: string): Promise<string | null> {
+  async getTranscript(callSid: string): Promise<{ text: string | null; additionalFormats?: any } | null> {
     try {
       logger.info("Fetching transcript for call using ElevenLabs", { callSid });
 
@@ -190,9 +190,9 @@ export const twilioService = {
       const basicAuthToken = Buffer.from(`${accountSid}:${authToken}`).toString('base64');
       
       // Use ElevenLabs to transcribe the recording
-      const transcript = await elevenlabsService.transcribeAudioFromUrl(recordingUrl, basicAuthToken);
+      const transcriptResult = await elevenlabsService.transcribeAudioFromUrl(recordingUrl, basicAuthToken);
 
-      if (!transcript) {
+      if (!transcriptResult || !transcriptResult.text) {
         logger.warn("ElevenLabs transcription returned null", { callSid });
         return null;
       }
@@ -200,10 +200,11 @@ export const twilioService = {
       logger.info("Transcription completed via ElevenLabs", {
         callSid,
         recordingSid: recording.sid,
-        transcriptLength: transcript.length,
+        transcriptLength: transcriptResult.text.length,
+        hasAdditionalFormats: !!transcriptResult.additionalFormats,
       });
 
-      return transcript;
+      return transcriptResult;
     } catch (error: any) {
       logger.error("Error transcribing call with ElevenLabs", error, {
         callSid,
