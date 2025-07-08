@@ -6,13 +6,14 @@ import { logger } from '../utils/logger';
 const router = Router();
 
 // Make a new call
-router.post('/make', async (req: Request<{}, {}, CallRequest>, res: Response) => {
+router.post('/make', async (req: Request<{}, {}, CallRequest>, res: Response): Promise<void> => {
   try {
     const { to, from } = req.body;
     
     if (!to) {
       logger.warn('Call attempt without phone number', { body: req.body });
-      return res.status(400).json({ error: 'Phone number is required' });
+      res.status(400).json({ error: 'Phone number is required' });
+      return;
     }
 
     logger.info('Initiating call', { to, from });
@@ -26,7 +27,7 @@ router.post('/make', async (req: Request<{}, {}, CallRequest>, res: Response) =>
 });
 
 // Get all calls with optional filtering
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req: Request, res: Response): Promise<void> => {
   try {
     // Parse query parameters for filtering
     const options: CallListOptions = {};
@@ -56,7 +57,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Get specific call
-router.get('/:callSid', async (req: Request, res: Response) => {
+router.get('/:callSid', async (req: Request, res: Response): Promise<void> => {
   try {
     const { callSid } = req.params;
     logger.debug('Fetching call details', { callSid });
@@ -64,7 +65,8 @@ router.get('/:callSid', async (req: Request, res: Response) => {
     
     if (!call) {
       logger.warn('Call not found', { callSid });
-      return res.status(404).json({ error: 'Call not found' });
+      res.status(404).json({ error: 'Call not found' });
+      return;
     }
     
     logger.info('Call details fetched', { callSid });
@@ -76,7 +78,7 @@ router.get('/:callSid', async (req: Request, res: Response) => {
 });
 
 // Get call recording
-router.get('/:callSid/recording', async (req: Request, res: Response) => {
+router.get('/:callSid/recording', async (req: Request, res: Response): Promise<void> => {
   try {
     const { callSid } = req.params;
     logger.debug('Fetching recording', { callSid });
@@ -84,7 +86,8 @@ router.get('/:callSid/recording', async (req: Request, res: Response) => {
     
     if (!recordingUrl) {
       logger.warn('Recording not found', { callSid });
-      return res.status(404).json({ error: 'Recording not found' });
+      res.status(404).json({ error: 'Recording not found' });
+      return;
     }
     
     logger.info('Recording URL fetched', { callSid });
@@ -96,7 +99,7 @@ router.get('/:callSid/recording', async (req: Request, res: Response) => {
 });
 
 // Get call transcript
-router.get('/:callSid/transcript', async (req: Request, res: Response) => {
+router.get('/:callSid/transcript', async (req: Request, res: Response): Promise<void> => {
   try {
     const { callSid } = req.params;
     logger.debug('Fetching transcript', { callSid });
@@ -104,7 +107,8 @@ router.get('/:callSid/transcript', async (req: Request, res: Response) => {
     
     if (!transcript) {
       logger.warn('Transcript not found', { callSid });
-      return res.status(404).json({ error: 'Transcript not found' });
+      res.status(404).json({ error: 'Transcript not found' });
+      return;
     }
     
     logger.info('Transcript fetched', { callSid, length: transcript.length });

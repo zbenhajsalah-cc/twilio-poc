@@ -34,8 +34,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     // Log the request after setting headers but before sending response
     logger.logRequest(req, res.statusCode, duration);
     
-    // Call the original end method
-    originalEnd.call(this, chunk, encoding);
+    // Call the original end method and return its result
+    return originalEnd.call(this, chunk, encoding);
   };
 
   next();

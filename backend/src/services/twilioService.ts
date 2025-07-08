@@ -1,6 +1,10 @@
 import twilio from "twilio";
 import dotenv from "dotenv";
-import { CallRequest, CallRecord, CallListOptions } from "../types/twilio.types";
+import {
+  CallRequest,
+  CallRecord,
+  CallListOptions,
+} from "../types/twilio.types";
 import { logger } from "../utils/logger";
 
 dotenv.config();
@@ -62,8 +66,6 @@ export const twilioService = {
       statusCallbackEvent: ["initiated", "ringing", "answered", "completed"],
       record: true,
       recordingStatusCallback: `${webhookBaseUrl}/webhooks/recording-status`,
-      transcribe: true,
-      transcribeCallback: `${webhookBaseUrl}/webhooks/transcript-status`,
     });
 
     const callRecord = twilioCallToRecord(call);
@@ -86,18 +88,21 @@ export const twilioService = {
     if (options?.to) listOptions.to = options.to;
     if (options?.from) listOptions.from = options.from;
     if (options?.status) listOptions.status = options.status;
-    if (options?.startTimeAfter) listOptions.startTimeAfter = options.startTimeAfter;
-    if (options?.startTimeBefore) listOptions.startTimeBefore = options.startTimeBefore;
-    if (options?.parentCallSid) listOptions.parentCallSid = options.parentCallSid;
+    if (options?.startTimeAfter)
+      listOptions.startTimeAfter = options.startTimeAfter;
+    if (options?.startTimeBefore)
+      listOptions.startTimeBefore = options.startTimeBefore;
+    if (options?.parentCallSid)
+      listOptions.parentCallSid = options.parentCallSid;
 
     const calls = await client.calls.list(listOptions);
     const callRecords = calls.map(twilioCallToRecord);
 
-    logger.info("Calls fetched successfully from Twilio API", { 
+    logger.info("Calls fetched successfully from Twilio API", {
       count: callRecords.length,
-      filters: options 
+      filters: options,
     });
-    
+
     return callRecords;
   },
 
@@ -119,10 +124,10 @@ export const twilioService = {
   async getRecording(callSid: string): Promise<string | null> {
     try {
       logger.info("Fetching recordings for call from Twilio API", { callSid });
-      
+
       // Get all recordings for this call
       const recordings = await client.recordings.list({ callSid, limit: 20 });
-      
+
       if (recordings.length === 0) {
         logger.debug("No recordings found for call", { callSid });
         return null;
@@ -130,15 +135,17 @@ export const twilioService = {
 
       // Return the first recording URL (or could be the most recent)
       const recording = recordings[0];
-      logger.info("Recording found", { 
-        callSid, 
+      logger.info("Recording found", {
+        callSid,
         recordingSid: recording.sid,
-        status: recording.status 
+        status: recording.status,
       });
-      
+
       return recording.uri;
     } catch (error: any) {
-      logger.error("Error fetching recordings from Twilio API", error, { callSid });
+      logger.error("Error fetching recordings from Twilio API", error, {
+        callSid,
+      });
       return null;
     }
   },
@@ -146,10 +153,10 @@ export const twilioService = {
   async getTranscript(callSid: string): Promise<string | null> {
     try {
       logger.info("Fetching transcripts for call from Twilio API", { callSid });
-      
+
       // First get recordings for this call
       const recordings = await client.recordings.list({ callSid });
-      
+
       if (recordings.length === 0) {
         logger.debug("No recordings found for transcription", { callSid });
         return null;
@@ -157,30 +164,35 @@ export const twilioService = {
 
       // Get transcriptions for the first recording
       const recording = recordings[0];
-      const transcriptions = await client.transcriptions.list({ 
-        recordingSid: recording.sid 
-      });
-      
-      if (transcriptions.length === 0) {
-        logger.debug("No transcriptions found for recording", { 
-          callSid, 
-          recordingSid: recording.sid 
-        });
-        return null;
-      }
+      const transcription = await client.transcriptions.get(callSid).fetch();
 
-      const transcription = transcriptions[0];
+      // // Filter transcriptions for this specific recording
+      // const transcriptions = allTranscriptions.filter(
+      //   (t) => t.recordingSid === recording.sid,
+      // );
+
+      // if (transcriptions.length === 0) {
+      //   logger.debug("No transcriptions found for recording", {
+      //     callSid,
+      //     recordingSid: recording.sid,
+      //   });
+      //   return null;
+      // }
+
+      // const transcription = transcriptions[0];
       logger.info("Transcription found", {
         callSid,
         recordingSid: recording.sid,
         transcriptionSid: transcription.sid,
         status: transcription.status,
-        textLength: transcription.transcriptionText?.length || 0
+        textLength: transcription.transcriptionText?.length || 0,
       });
 
       return transcription.transcriptionText || null;
     } catch (error: any) {
-      logger.error("Error fetching transcriptions from Twilio API", error, { callSid });
+      logger.error("Error fetching transcriptions from Twilio API", error, {
+        callSid,
+      });
       return null;
     }
   },
@@ -190,7 +202,7 @@ export const twilioService = {
     logger.info("Call record update notification received", {
       callSid,
       updates: Object.keys(updates),
-      newStatus: updates.status
+      newStatus: updates.status,
     });
     // Note: In API-based approach, we don't store locally
     // The webhook is just for real-time notifications
