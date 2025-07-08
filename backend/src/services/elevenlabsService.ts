@@ -30,16 +30,21 @@ export const elevenlabsService = {
    * @param authToken Optional auth token for downloading protected audio
    * @returns The transcribed text or null if transcription fails
    */
-  async transcribeAudioFromUrl(audioUrl: string, authToken?: string): Promise<string | null> {
+  async transcribeAudioFromUrl(
+    audioUrl: string,
+    authToken?: string,
+  ): Promise<string | null> {
     let tempFilePath: string | null = null;
-    
+
     try {
-      logger.info("Starting audio transcription with ElevenLabs SDK", { audioUrl });
+      logger.info("Starting audio transcription with ElevenLabs SDK", {
+        audioUrl,
+      });
 
       // Download the audio file with optional authentication
       const headers: Record<string, string> = {};
       if (authToken) {
-        headers['Authorization'] = `Basic ${authToken}`;
+        headers["Authorization"] = `Basic ${authToken}`;
       }
 
       const response = await fetch(audioUrl, { headers });
@@ -50,24 +55,28 @@ export const elevenlabsService = {
       // Create a temporary file
       const tempFileName = `audio_${Date.now()}.mp3`;
       tempFilePath = join(tmpdir(), tempFileName);
-      
+
       const buffer = Buffer.from(await response.arrayBuffer());
       await writeFile(tempFilePath, buffer);
-      
-      logger.debug("Audio file downloaded", { 
-        tempFilePath, 
-        size: buffer.length 
+
+      logger.debug("Audio file downloaded", {
+        tempFilePath,
+        size: buffer.length,
       });
 
       // Create a File object from the buffer
-      const audioFile = new File([buffer], tempFileName, { type: 'audio/mpeg' });
+      const audioFile = new File([buffer], tempFileName, {
+        type: "audio/mpeg",
+      });
 
       // Use ElevenLabs SDK for transcription
       const result = await client.speechToText.convert({
-        modelId: 'scribe_v1',
-        file: audioFile
+        modelId: "scribe_v1",
+        file: audioFile,
+        numSpeakers: 2,
+        diarize: true,
       });
-      
+
       logger.info("Transcription completed via ElevenLabs SDK", {
         audioUrl,
         language: result.languageCode,
@@ -77,7 +86,9 @@ export const elevenlabsService = {
 
       return result.text || null;
     } catch (error: any) {
-      logger.error("Error transcribing audio with ElevenLabs SDK", error, { audioUrl });
+      logger.error("Error transcribing audio with ElevenLabs SDK", error, {
+        audioUrl,
+      });
       return null;
     } finally {
       // Clean up temporary file
@@ -86,9 +97,9 @@ export const elevenlabsService = {
           await unlink(tempFilePath);
           logger.debug("Temporary audio file deleted", { tempFilePath });
         } catch (error) {
-          logger.warn("Failed to delete temporary audio file", { 
-            tempFilePath, 
-            error 
+          logger.warn("Failed to delete temporary audio file", {
+            tempFilePath,
+            error,
           });
         }
       }
@@ -103,23 +114,30 @@ export const elevenlabsService = {
    */
   async transcribeAudioFromBuffer(
     audioBuffer: Buffer,
-    fileName: string = "audio.mp3"
+    fileName: string = "audio.mp3",
   ): Promise<string | null> {
     try {
-      logger.info("Starting audio transcription from buffer with ElevenLabs SDK", { 
-        bufferSize: audioBuffer.length,
-        fileName 
-      });
+      logger.info(
+        "Starting audio transcription from buffer with ElevenLabs SDK",
+        {
+          bufferSize: audioBuffer.length,
+          fileName,
+        },
+      );
 
       // Create a File object from the buffer
-      const audioFile = new File([audioBuffer], fileName, { type: 'audio/mpeg' });
+      const audioFile = new File([audioBuffer], fileName, {
+        type: "audio/mpeg",
+      });
 
       // Use ElevenLabs SDK for transcription
       const result = await client.speechToText.convert({
-        modelId: 'scribe_v1',
-        file: audioFile
+        modelId: "scribe_v1",
+        file: audioFile,
+        diarize: true,
+        numSpeakers: 2,
       });
-      
+
       logger.info("Transcription completed from buffer via ElevenLabs SDK", {
         language: result.languageCode,
         confidence: result.languageProbability,
@@ -128,7 +146,10 @@ export const elevenlabsService = {
 
       return result.text || null;
     } catch (error: any) {
-      logger.error("Error transcribing audio from buffer with ElevenLabs SDK", error);
+      logger.error(
+        "Error transcribing audio from buffer with ElevenLabs SDK",
+        error,
+      );
       return null;
     }
   },
