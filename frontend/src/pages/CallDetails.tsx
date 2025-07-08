@@ -24,24 +24,20 @@ export default function CallDetails() {
       const callData = await apiClient.getCall(callSid);
       setCall(callData);
 
-      // Fetch recording if available
-      if (callData.recordingSid) {
-        try {
-          const url = await apiClient.getRecording(callSid);
-          setRecordingUrl(url);
-        } catch (error) {
-          console.error('Failed to fetch recording:', error);
-        }
+      // Always try to fetch recording (the API will handle if none exists)
+      try {
+        const url = await apiClient.getRecording(callSid);
+        setRecordingUrl(url);
+      } catch (error) {
+        console.error('Failed to fetch recording:', error);
       }
 
-      // Fetch transcript if available
-      if (callData.transcriptText || callData.transcriptStatus === 'completed') {
-        try {
-          const transcriptData = await apiClient.getTranscript(callSid);
-          setTranscript(transcriptData);
-        } catch (error) {
-          console.error('Failed to fetch transcript:', error);
-        }
+      // Always try to fetch transcript (the API will handle if none exists)
+      try {
+        const transcriptData = await apiClient.getTranscript(callSid);
+        setTranscript(transcriptData);
+      } catch (error) {
+        console.error('Failed to fetch transcript:', error);
       }
     } catch (error) {
       console.error('Failed to fetch call details:', error);
@@ -148,16 +144,16 @@ export default function CallDetails() {
         </div>
       </div>
 
-      {(call.recordingSid || recordingUrl) && (
+      {recordingUrl && (
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-lg font-medium text-gray-900 mb-4">Recording</h3>
-          <RecordingPlayer recordingUrl={recordingUrl || ''} callSid={call.sid} />
+          <RecordingPlayer recordingUrl={recordingUrl} callSid={call.sid} />
         </div>
       )}
 
       <TranscriptViewer 
-        transcript={transcript || call.transcriptText || ''} 
-        status={call.transcriptStatus} 
+        transcript={transcript || ''} 
+        status={transcript ? 'completed' : 'in-progress'} 
       />
     </div>
   );
