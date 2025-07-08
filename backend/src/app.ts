@@ -3,7 +3,9 @@ import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
 import { callRoutes } from "./routes/calls";
+import { voiceRoutes } from "./routes/voice";
 import { webhookRoutes } from "./webhooks/callWebhooks";
+import { voiceWebhookRoutes } from "./webhooks/voiceWebhooks";
 import { logger } from "./utils/logger";
 
 dotenv.config();
@@ -69,7 +71,9 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 
 // Routes
 app.use("/api/calls", callRoutes);
+app.use("/api/voice", voiceRoutes);
 app.use("/webhooks", webhookRoutes);
+app.use("/webhooks/voice", voiceWebhookRoutes);
 
 // Health check
 app.get("/health", (_req: Request, res: Response) => {

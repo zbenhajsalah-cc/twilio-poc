@@ -75,7 +75,10 @@ export const elevenlabsService = {
         file: audioFile,
         numSpeakers: 2,
         diarize: true,
+        additionalFormats: [{ format: "segmented_json" }],
       });
+
+      const json = result.additionalFormats;
 
       logger.info("Transcription completed via ElevenLabs SDK", {
         audioUrl,
@@ -136,6 +139,7 @@ export const elevenlabsService = {
         file: audioFile,
         diarize: true,
         numSpeakers: 2,
+        additionalFormats: [{ format: "segmented_json" }],
       });
 
       logger.info("Transcription completed from buffer via ElevenLabs SDK", {

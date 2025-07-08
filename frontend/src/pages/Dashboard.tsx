@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CallInterface from '../components/CallInterface';
+import BrowserCallInterface from '../components/BrowserCallInterface';
 import CallList from '../components/CallList';
 import { apiClient } from '../services/apiClient';
 import { Call } from '../types/api.types';
@@ -42,7 +43,10 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <CallInterface onCallMade={handleCallMade} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <CallInterface onCallMade={handleCallMade} />
+        <BrowserCallInterface />
+      </div>
 
       <div className="bg-white shadow rounded-lg">
         <div className="px-4 py-5 sm:p-6">
